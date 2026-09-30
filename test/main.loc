@@ -2,62 +2,32 @@ module bits.test (test)
 
 import bits
 import root
+import unittest
 
-type Py => Int = "int"
-type Py => Str = "str"
-type Py => Bool = "bool"
-type Py => Tuple2 a b = "tuple" a b
-type Py => List a = "list" a
-
--------------------------------------------------------------------------------
--- Test suite functions
-
-source Py from "bits-test.py" ("testEqual", "printMsg", "printResult")
-testEqual
-    :: Str -- description of the test
-    -> a
-    -> a
-    -> (Int, Int) -- total number of tests and total fails
-    -> (Int, Int)
-printMsg :: Str -> a -> a
-printResult :: (Int, Int) -> (Int, Int)
-
-testGroup
-    :: Str
-    -> ((Int, Int) -> (Int, Int))
-    -> (Int, Int)
-    -> (Int, Int)
-testGroup msg tests = tests . printMsg msg
-
-passed :: (Int, Int) -> Bool
-passed t = 0 == (.0 t)
-
-test = runTests (0,0)
+test = suite runTests
 
 -------------------------------------------------------------------------------
 -- Test suite
 
-runTests :: (Int, Int) -> Bool
+runTests :: Test
 runTests =
-  ( passed
-  . printResult
-  . testGroup "Popcount" testPopcount
-  . testGroup "Flip Bit" testFlipBit
-  . testGroup "Clear Bit" testClearBit
-  . testGroup "Set Bit" testSetBit
-  . testGroup "Test Bit" testTestBit
-  . testGroup "Bitwise NOT" testBnot
-  . testGroup "Right Shift" testRightShift
-  . testGroup "Left Shift" testLeftShift
-  . testGroup "XOR" testXor
-  . testGroup "OR" testOr
-  . testGroup "AND" testAnd
+  ( group "Popcount" testPopcount
+  . group "Flip Bit" testFlipBit
+  . group "Clear Bit" testClearBit
+  . group "Set Bit" testSetBit
+  . group "Test Bit" testTestBit
+  . group "Bitwise NOT" testBnot
+  . group "Right Shift" testRightShift
+  . group "Left Shift" testLeftShift
+  . group "XOR" testXor
+  . group "OR" testOr
+  . group "AND" testAnd
   )
 
 -------------------------------------------------------------------------------
 -- AND
 
-testAnd :: (Int, Int) -> (Int, Int)
+testAnd :: Test
 testAnd =
   ( testEqual "0xFF .&. 0x0F" (255 .&. 15) 15
   . testEqual "7 .&. 3" (7 .&. 3) 3
@@ -67,7 +37,7 @@ testAnd =
 -------------------------------------------------------------------------------
 -- OR
 
-testOr :: (Int, Int) -> (Int, Int)
+testOr :: Test
 testOr =
   ( testEqual "0xF0 .|. 0x0F" (240 .|. 15) 255
   . testEqual "0 .|. 0" (0 .|. 0) 0
@@ -77,7 +47,7 @@ testOr =
 -------------------------------------------------------------------------------
 -- XOR
 
-testXor :: (Int, Int) -> (Int, Int)
+testXor :: Test
 testXor =
   ( testEqual "0xFF .^. 0x0F" (255 .^. 15) 240
   . testEqual "5 .^. 5" (5 .^. 5) 0
@@ -87,7 +57,7 @@ testXor =
 -------------------------------------------------------------------------------
 -- Left Shift
 
-testLeftShift :: (Int, Int) -> (Int, Int)
+testLeftShift :: Test
 testLeftShift =
   ( testEqual "shiftl 1 4" (shiftl 1 4) 16
   . testEqual "shiftl 5 0" (shiftl 5 0) 5
@@ -97,7 +67,7 @@ testLeftShift =
 -------------------------------------------------------------------------------
 -- Right Shift
 
-testRightShift :: (Int, Int) -> (Int, Int)
+testRightShift :: Test
 testRightShift =
   ( testEqual "shiftr 16 4" (shiftr 16 4) 1
   . testEqual "shiftr 255 4" (shiftr 255 4) 15
@@ -107,7 +77,7 @@ testRightShift =
 -------------------------------------------------------------------------------
 -- Bitwise NOT
 
-testBnot :: (Int, Int) -> (Int, Int)
+testBnot :: Test
 testBnot =
   ( testEqual "bnot 0" (bnot 0) (0 - 1)
   . testEqual "bnot -1" (bnot (0 - 1)) 0
@@ -116,7 +86,7 @@ testBnot =
 -------------------------------------------------------------------------------
 -- Test Bit
 
-testTestBit :: (Int, Int) -> (Int, Int)
+testTestBit :: Test
 testTestBit =
   ( testEqual "testBit 5 0" (testBit 5 0) True
   . testEqual "testBit 5 1" (testBit 5 1) False
@@ -126,7 +96,7 @@ testTestBit =
 -------------------------------------------------------------------------------
 -- Set Bit
 
-testSetBit :: (Int, Int) -> (Int, Int)
+testSetBit :: Test
 testSetBit =
   ( testEqual "setBit 0 3" (setBit 0 3) 8
   . testEqual "setBit 5 1" (setBit 5 1) 7
@@ -135,7 +105,7 @@ testSetBit =
 -------------------------------------------------------------------------------
 -- Clear Bit
 
-testClearBit :: (Int, Int) -> (Int, Int)
+testClearBit :: Test
 testClearBit =
   ( testEqual "clearBit 7 1" (clearBit 7 1) 5
   . testEqual "clearBit 5 0" (clearBit 5 0) 4
@@ -144,7 +114,7 @@ testClearBit =
 -------------------------------------------------------------------------------
 -- Flip Bit
 
-testFlipBit :: (Int, Int) -> (Int, Int)
+testFlipBit :: Test
 testFlipBit =
   ( testEqual "flipBit 5 0" (flipBit 5 0) 4
   . testEqual "flipBit 5 1" (flipBit 5 1) 7
@@ -153,7 +123,7 @@ testFlipBit =
 -------------------------------------------------------------------------------
 -- Popcount
 
-testPopcount :: (Int, Int) -> (Int, Int)
+testPopcount :: Test
 testPopcount =
   ( testEqual "popcount 0" (popcount 0) 0
   . testEqual "popcount 7" (popcount 7) 3
